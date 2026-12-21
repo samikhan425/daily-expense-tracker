@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0284C7" />
+  <title>LKG Learning Hub - Animals, Fruits, Vegetables, Numbers & Colors</title>
+  <!-- Load Tailwind CSS for responsive mobile-first design -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Kid-friendly rounded typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #E0F2FE 0%, #FEF9C3 100%);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.06) rotate(-1.5deg); }
+      65% { transform: scale(0.97) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .animate-pop {
+      animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    @keyframes floatSparkle {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.5) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.45) rotate(180deg);
+      }
+    }
+
+    .sparkle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.85rem;
+      z-index: 60;
+      animation: floatSparkle 0.75s ease-out forwards;
+    }
+
+    .kid-card {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.2s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    .kid-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    @keyframes photoShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .photo-loading-shimmer {
+      background: linear-gradient(90deg, #FEF3C7 25%, #FDE68A 50%, #FEF3C7 75%);
+      background-size: 200% 100%;
+      animation: photoShimmer 1.3s infinite linear;
+    }
+  </style>
+</head>
+<body class="p-2.5 sm:p-4">
+
+  <!-- 1. TOP HEADER BAR -->
+  <header class="bg-white/95 backdrop-blur-sm rounded-3xl px-3 py-2 shadow-sm border-2 border-sky-200 shrink-0 flex flex-col gap-1.5">
+    <div class="flex items-center justify-between gap-2">
+      <!-- Left: Home Button (visible in quiz/report) OR App Title (visible on Home) -->
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button id="home-nav-btn" type="button" class="hidden bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-800 border-2 border-sky-300 font-extrabold px-2.5 py-1 rounded-2xl text-xs sm:text-sm flex items-center gap-1 shrink-0 transition-all">
+          <span>🏠</span>
+          <span>Home</span>
+        </button>
+        <div id="header-title-wrap" class="flex items-center gap-1.5 min-w-0">
+          <span class="text-xl sm:text-2xl shrink-0">🎒</span>
+          <span id="header-title" class="text-base sm:text-lg font-extrabold text-sky-800 truncate">
+            LKG Learning Hub
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Lifetime Stars Badge + Sound Toggle -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="trophies-btn" type="button" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-900 border-2 border-amber-300 font-extrabold px-2.5 py-1 rounded-2xl text-xs sm:text-sm flex items-center gap-1 shadow-sm transition-all" title="View Trophies">
+          <span>⭐</span>
+          <span id="lifetime-stars-count">0</span>
+        </button>
+
+        <button id="sound-toggle-btn" type="button" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white border-2 border-emerald-600 font-bold px-2.5 py-1 rounded-2xl text-xs sm:text-sm shadow-sm flex items-center gap-1 transition-all">
+          <span id="sound-icon" class="text-sm sm:text-base">🎵</span>
+          <span id="sound-label" class="hidden sm:inline">Sound ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Visual Progress Track (Hidden on Home Screen, shown during Quiz & Report) -->
+    <div id="progress-track" class="hidden w-full h-2 bg-sky-100 rounded-full overflow-hidden border border-sky-200">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 10%;"></div>
+    </div>
+  </header>
+
+  <!-- 2. HOME SCREEN VIEW: ALL 5 LKG TOPICS + DIFFICULTY TOGGLE (FITS ON ONE SCREEN) -->
+  <main id="home-view" class="flex-1 min-h-0 flex flex-col pt-2 gap-2">
+
+    <!-- Difficulty Mode Selector (Easy 2 Choices vs Challenge 3 Choices) -->
+    <div class="bg-white/95 rounded-2xl p-2 border-2 border-amber-300 shadow-sm shrink-0 flex items-center justify-between gap-2">
+      <span class="text-xs sm:text-sm font-extrabold text-slate-700 pl-1">Mode:</span>
+      <div class="grid grid-cols-2 gap-1.5 flex-1">
+        <button id="mode-easy-btn" type="button" class="bg-emerald-500 text-white border-2 border-emerald-600 font-extrabold py-1.5 px-2 rounded-xl text-xs sm:text-sm shadow-sm transition-all">
+          😊 Easy (2 Choices)
+        </button>
+        <button id="mode-challenge-btn" type="button" class="bg-slate-100 text-slate-700 border-2 border-slate-200 font-extrabold py-1.5 px-2 rounded-xl text-xs sm:text-sm transition-all">
+          🚀 Challenge (3 Choices)
+        </button>
+      </div>
+    </div>
+
+    <!-- 5 Topic Cards Grid: 2 Columns, 3 Rows (Last card spans full width) so ALL 5 are visible immediately -->
+    <div class="grid grid-cols-2 grid-rows-3 gap-2 sm:gap-3 flex-1 min-h-0">
+      <!-- Topic 1: Animals -->
+      <button type="button" data-topic="animals" class="topic-card-btn kid-card bg-gradient-to-br from-amber-100 to-orange-100 border-4 border-amber-400 rounded-3xl p-2.5 flex flex-col items-center justify-center text-center">
+        <span class="text-3xl sm:text-5xl mb-0.5">🦁</span>
+        <span class="text-base sm:text-xl font-extrabold text-amber-950 leading-tight">Animals</span>
+        <span class="text-[11px] sm:text-xs font-bold text-amber-800">10 Real Photos</span>
+      </button>
+
+      <!-- Topic 2: Fruits -->
+      <button type="button" data-topic="fruits" class="topic-card-btn kid-card bg-gradient-to-br from-rose-100 to-red-100 border-4 border-rose-400 rounded-3xl p-2.5 flex flex-col items-center justify-center text-center">
+        <span class="text-3xl sm:text-5xl mb-0.5">🍎</span>
+        <span class="text-base sm:text-xl font-extrabold text-rose-950 leading-tight">Fruits</span>
+        <span class="text-[11px] sm:text-xs font-bold text-rose-800">10 Real Photos</span>
+      </button>
+
+      <!-- Topic 3: Vegetables -->
+      <button type="button" data-topic="vegetables" class="topic-card-btn kid-card bg-gradient-to-br from-emerald-100 to-green-100 border-4 border-emerald-400 rounded-3xl p-2.5 flex flex-col items-center justify-center text-center">
+        <span class="text-3xl sm:text-5xl mb-0.5">🥕</span>
+        <span class="text-base sm:text-xl font-extrabold text-emerald-950 leading-tight">Vegetables</span>
+        <span class="text-[11px] sm:text-xs font-bold text-emerald-800">10 Real Photos</span>
+      </button>
+
+      <!-- Topic 4: Numbers 1 to 10 -->
+      <button type="button" data-topic="numbers" class="topic-card-btn kid-card bg-gradient-to-br from-sky-100 to-indigo-100 border-4 border-sky-400 rounded-3xl p-2.5 flex flex-col items-center justify-center text-center">
+        <span class="text-3xl sm:text-5xl mb-0.5">🔢</span>
+        <span class="text-base sm:text-xl font-extrabold text-sky-950 leading-tight">Numbers 1–10</span>
+        <span class="text-[11px] sm:text-xs font-bold text-sky-800">Count & Match</span>
+      </button>
+
+      <!-- Topic 5: Colors & Shapes (Spans full width across bottom row) -->
+      <button type="button" data-topic="colors" class="topic-card-btn kid-card col-span-2 bg-gradient-to-r from-purple-100 via-pink-100 to-yellow-100 border-4 border-purple-400 rounded-3xl p-2.5 flex flex-row items-center justify-center gap-3 text-left">
+        <span class="text-3xl sm:text-5xl shrink-0">🎨</span>
+        <div>
+          <div class="text-base sm:text-xl font-extrabold text-purple-950 leading-tight">Colors & Shapes</div>
+          <div class="text-[11px] sm:text-xs font-bold text-purple-800">10 Bright Shapes (Circle, Star, Heart & more)</div>
+        </div>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- 3. QUIZ SCREEN VIEW (Active during Questions 1 to 10) -->
+  <section id="quiz-view" class="hidden flex-1 min-h-0 flex flex-col pt-2 gap-2.5">
+
+    <!-- Question & Feedback Prompt Banner -->
+    <div id="prompt-banner" class="bg-white rounded-3xl py-2.5 px-4 text-center border-4 border-amber-300 shadow-md shrink-0 transition-all duration-200">
+      <p id="prompt-subtext" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+        Question 1 of 10 • Tap the matching picture
+      </p>
+      <h1 id="prompt-main" class="text-2xl sm:text-3xl font-extrabold text-sky-800 tracking-wide">
+        Choose the Cow!
+      </h1>
+    </div>
+
+    <!-- Choice Cards Grid (2 cards in Easy Mode, 3 cards in Challenge Mode) -->
+    <div id="choices-grid" class="grid grid-cols-2 gap-2.5 sm:gap-4 flex-1 min-h-0 pb-1">
+      <!-- Choice cards injected dynamically -->
+    </div>
+
+  </section>
+
+  <!-- 4. REPORT CARD VIEW (Shown after all 10 questions are answered) -->
+  <section id="report-view" class="hidden flex-1 min-h-0 flex flex-col justify-between pt-2 gap-2">
+    <div class="bg-white rounded-3xl p-3 sm:p-5 border-4 border-amber-300 shadow-lg flex-1 min-h-0 flex flex-col justify-between overflow-y-auto">
+      
+      <!-- Top Celebration Header -->
+      <div class="text-center">
+        <div class="text-3xl sm:text-4xl mb-0.5">🏆 🌟 🎉</div>
+        <h2 id="report-topic-title" class="text-xl sm:text-3xl font-extrabold text-sky-800">
+          LKG Star Report!
+        </h2>
+        <p id="report-encouragement" class="text-xs sm:text-base font-bold text-emerald-600 mt-0.5">
+          Super job! You finished all 10 questions!
+        </p>
+      </div>
+
+      <!-- Score & Stars Summary Cards -->
+      <div class="grid grid-cols-2 gap-2 my-2 shrink-0">
+        <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl p-2 text-center">
+          <div class="text-[11px] sm:text-xs font-extrabold uppercase text-amber-800">First-Try Score</div>
+          <div id="report-score" class="text-xl sm:text-3xl font-extrabold text-amber-950">
+            8 / 10
+          </div>
+        </div>
+        <div class="bg-sky-100 border-2 border-sky-300 rounded-2xl p-2 text-center">
+          <div class="text-[11px] sm:text-xs font-extrabold uppercase text-sky-800">Stars Earned</div>
+          <div id="report-stars" class="text-xl sm:text-3xl font-extrabold text-sky-950">
+            ⭐ +10
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual 10-Item Breakdown Grid -->
+      <div class="min-h-0">
+        <p class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1 text-center">
+          Question-by-Question Report
+        </p>
+        <div id="report-breakdown" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+          <!-- 10 item result pills injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Bottom Action Buttons: Home & Play Again -->
+      <div class="grid grid-cols-2 gap-2.5 mt-2.5 shrink-0">
+        <button id="report-home-btn" type="button" class="bg-sky-100 hover:bg-sky-200 active:scale-95 text-sky-900 font-extrabold text-base sm:text-lg py-2.5 px-4 rounded-2xl border-2 border-sky-300 flex items-center justify-center gap-1.5 transition-all">
+          <span>🏠</span>
+          <span>All Topics</span>
+        </button>
+        <button id="play-again-btn" type="button" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 active:scale-95 text-white font-extrabold text-base sm:text-lg py-2.5 px-4 rounded-2xl shadow-md border-b-4 border-emerald-700 flex items-center justify-center gap-1.5 transition-all">
+          <span>🔄</span>
+          <span>Play Again!</span>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 5. TROPHIES MODAL (Shows Saved Lifetime Stars & 4 Unlockable Badges) -->
+  <div id="trophies-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 border-4 border-amber-300 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xl sm:text-2xl font-extrabold text-sky-900 flex items-center gap-2">
+          <span>🏆</span>
+          <span>My Star Trophies</span>
+        </h3>
+        <button id="close-trophies-btn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold w-9 h-9 rounded-full flex items-center justify-center text-lg">
+          ✕
+        </button>
+      </div>
+
+      <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl p-3 text-center mb-3">
+        <div class="text-xs font-extrabold uppercase text-amber-800">Total Saved Stars</div>
+        <div id="modal-total-stars" class="text-3xl font-extrabold text-amber-950">⭐ 0 Stars</div>
+      </div>
+
+      <div id="trophies-list" class="grid grid-cols-2 gap-2.5">
+        <!-- Trophy badges rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // DATASET: ALL 5 LKG TOPICS (50 TOTAL ITEMS)
+    // ==========================================
+    const QUIZ_TOPICS = {
+      animals: {
+        id: 'animals',
+        title: 'Animals',
+        type: 'photo',
+        items: [
+          {
+            id: 'lion',
+            name: 'Lion',
+            emoji: '🦁',
+            photoUrl: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1614027164847-1b28cfe1df60?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'elephant',
+            name: 'Elephant',
+            emoji: '🐘',
+            photoUrl: 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'dog',
+            name: 'Dog',
+            emoji: '🐶',
+            photoUrl: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'cat',
+            name: 'Cat',
+            emoji: '🐱',
+            photoUrl: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'cow',
+            name: 'Cow',
+            emoji: '🐮',
+            photoUrl: 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'duck',
+            name: 'Duck',
+            emoji: '🦆',
+            photoUrl: 'https://images.unsplash.com/photo-1459682687441-7761439a709d?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1555852095-64e7428df0fa?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'rabbit',
+            name: 'Rabbit',
+            emoji: '🐰',
+            photoUrl: 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1535241749838-299277b6305f?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'monkey',
+            name: 'Monkey',
+            emoji: '🐵',
+            photoUrl: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1615038552039-e1b271f14ec8?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'tiger',
+            name: 'Tiger',
+            emoji: '🐯',
+            photoUrl: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1508817628294-5a453fa0b8fb?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'frog',
+            name: 'Frog',
+            emoji: '🐸',
+            photoUrl: 'https://images.unsplash.com/photo-1551189013-03cf5bc1c73c?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1504470695779-75300268aa0e?auto=format&fit=max&w=800&q=80'
+          }
+        ]
+      },
+
+      fruits: {
+        id: 'fruits',
+        title: 'Fruits',
+        type: 'photo',
+        items: [
+          {
+            id: 'apple',
+            name: 'Apple',
+            emoji: '🍎',
+            photoUrl: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1570913149827-d2ac84ab3f9a?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'banana',
+            name: 'Banana',
+            emoji: '🍌',
+            photoUrl: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1528825871115-3581a5387919?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'mango',
+            name: 'Mango',
+            emoji: '🥭',
+            photoUrl: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1591073113125-e46713c829ed?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'grapes',
+            name: 'Grapes',
+            emoji: '🍇',
+            photoUrl: 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1596363505729-4190a9506133?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'orange',
+            name: 'Orange',
+            emoji: '🍊',
+            photoUrl: 'https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1582979512210-99b6a53386f9?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'watermelon',
+            name: 'Watermelon',
+            emoji: '🍉',
+            photoUrl: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1563114773-84221bd62daa?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'strawberry',
+            name: 'Strawberry',
+            emoji: '🍓',
+            photoUrl: 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1518635017498-87f514b751ba?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'pineapple',
+            name: 'Pineapple',
+            emoji: '🍍',
+            photoUrl: 'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1589820296156-2454bb8a6ad1?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'papaya',
+            name: 'Papaya',
+            emoji: '🍈',
+            photoUrl: 'https://images.unsplash.com/photo-1517282009859-f000ec3b26fe?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1526318472351-c75fcf070305?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'pomegranate',
+            name: 'Pomegranate',
+            emoji: '🍎',
+            photoUrl: 'https://images.unsplash.com/photo-1541344999736-83eca272f6fc?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=max&w=800&q=80'
+          }
+        ]
+      },
+
+      vegetables: {
+        id: 'vegetables',
+        title: 'Vegetables',
+        type: 'photo',
+        items: [
+          {
+            id: 'carrot',
+            name: 'Carrot',
+            emoji: '🥕',
+            photoUrl: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1447175008436-054170c2e979?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'tomato',
+            name: 'Tomato',
+            emoji: '🍅',
+            photoUrl: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1546470427-227c7369a9b9?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'potato',
+            name: 'Potato',
+            emoji: '🥔',
+            photoUrl: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1590165482129-1b8b27698780?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'onion',
+            name: 'Onion',
+            emoji: '🧅',
+            photoUrl: 'https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'broccoli',
+            name: 'Broccoli',
+            emoji: '🥦',
+            photoUrl: 'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1584270354949-c26b0d5b4a0c?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'corn',
+            name: 'Corn',
+            emoji: '🌽',
+            photoUrl: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1601593768799-76d3d642347d?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'cucumber',
+            name: 'Cucumber',
+            emoji: '🥒',
+            photoUrl: 'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'brinjal',
+            name: 'Brinjal',
+            emoji: '🍆',
+            photoUrl: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1528826007177-f38517ce9a8a?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'capsicum',
+            name: 'Capsicum',
+            emoji: '🫑',
+            photoUrl: 'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1525607551316-4a8e16d1f9ba?auto=format&fit=max&w=800&q=80'
+          },
+          {
+            id: 'peas',
+            name: 'Green Peas',
+            emoji: '🫛',
+            photoUrl: 'https://images.unsplash.com/photo-1587735243615-c03f25aaff15?auto=format&fit=max&w=800&q=80',
+            fallbackUrl: 'https://images.unsplash.com/photo-1592394533824-9440e5d68530?auto=format&fit=max&w=800&q=80'
+          }
+        ]
+      },
+
+      numbers: {
+        id: 'numbers',
+        title: 'Numbers 1–10',
+        type: 'number',
+        items: [
+          { id: 'num1', name: 'Number 1', count: 1, icon: '☀️', label: '1 Sun', color: '#EA580C' },
+          { id: 'num2', name: 'Number 2', count: 2, icon: '🍎', label: '2 Apples', color: '#DC2626' },
+          { id: 'num3', name: 'Number 3', count: 3, icon: '🚗', label: '3 Cars', color: '#2563EB' },
+          { id: 'num4', name: 'Number 4', count: 4, icon: '⭐', label: '4 Stars', color: '#D97706' },
+          { id: 'num5', name: 'Number 5', count: 5, icon: '🦆', label: '5 Ducks', color: '#059669' },
+          { id: 'num6', name: 'Number 6', count: 6, icon: '🎈', label: '6 Balloons', color: '#E11D48' },
+          { id: 'num7', name: 'Number 7', count: 7, icon: '🍓', label: '7 Berries', color: '#BE123C' },
+          { id: 'num8', name: 'Number 8', count: 8, icon: '🐠', label: '8 Fish', color: '#0284C7' },
+          { id: 'num9', name: 'Number 9', count: 9, icon: '🌸', label: '9 Flowers', color: '#9333EA' },
+          { id: 'num10', name: 'Number 10', count: 10, icon: '❤️', label: '10 Hearts', color: '#EF4444' }
+        ]
+      },
+
+      colors: {
+        id: 'colors',
+        title: 'Colors & Shapes',
+        type: 'shape',
+        items: [
+          { id: 'red-circle', name: 'Red Circle', shape: 'circle', fill: '#EF4444', stroke: '#B91C1C' },
+          { id: 'blue-square', name: 'Blue Square', shape: 'square', fill: '#3B82F6', stroke: '#1D4ED8' },
+          { id: 'yellow-triangle', name: 'Yellow Triangle', shape: 'triangle', fill: '#FACC15', stroke: '#CA8A04' },
+          { id: 'green-star', name: 'Green Star', shape: 'star', fill: '#22C55E', stroke: '#15803D' },
+          { id: 'orange-heart', name: 'Orange Heart', shape: 'heart', fill: '#F97316', stroke: '#C2410C' },
+          { id: 'purple-oval', name: 'Purple Oval', shape: 'oval', fill: '#A855F7', stroke: '#7E22CE' },
+          { id: 'pink-diamond', name: 'Pink Diamond', shape: 'diamond', fill: '#EC4899', stroke: '#BE185D' },
+          { id: 'brown-rectangle', name: 'Brown Rectangle', shape: 'rectangle', fill: '#A16207', stroke: '#713F12' },
+          { id: 'black-crescent', name: 'Black Moon', shape: 'crescent', fill: '#1E293B', stroke: '#0F172A' },
+          { id: 'teal-pentagon', name: 'Teal Pentagon', shape: 'pentagon', fill: '#14B8A6', stroke: '#0F766E' }
+        ]
+      }
+    };
+
+    const TROPHY_MILESTONES = [
+      { id: 'starter', title: 'Starter Star', icon: '⭐', requiredStars: 5 },
+      { id: 'bronze', title: 'Bronze Explorer', icon: '🥉', requiredStars: 20 },
+      { id: 'silver', title: 'Silver Whiz', icon: '🥈', requiredStars: 50 },
+      { id: 'gold', title: 'Gold LKG Champ', icon: '🏆', requiredStars: 100 }
+    ];
+
+    // ==========================================
+    // STATE VARIABLES & LOCAL STORAGE
+    // ==========================================
+    let currentTopicKey = 'animals';
+    let difficultyMode = 'easy'; // 'easy' (2 choices) or 'challenge' (3 choices)
+    let quizQuestions = [];
+    let currentQuestionIndex = 0;
+    let currentQuestionNeededRetry = false;
+    let isTransitioning = false;
+    let quizResults = [];
+    let lifetimeStars = 0;
+
+    function loadSavedProgress() {
+      try {
+        const saved = localStorage.getItem('lkg_learning_hub_stars');
+        if (saved) {
+          lifetimeStars = parseInt(saved, 10) || 0;
+        }
+      } catch (e) {
+        lifetimeStars = 0;
+      }
+      updateLifetimeStarUI();
+    }
+
+    function saveProgress(earnedStars) {
+      lifetimeStars += earnedStars;
+      try {
+        localStorage.setItem('lkg_learning_hub_stars', String(lifetimeStars));
+      } catch (e) {
+        // Ignore storage errors in private mode
+      }
+      updateLifetimeStarUI();
+    }
+
+    function updateLifetimeStarUI() {
+      document.getElementById('lifetime-stars-count').textContent = lifetimeStars;
+      document.getElementById('modal-total-stars').textContent = `⭐ ${lifetimeStars} Stars`;
+    }
+
+    // DOM Element References
+    const homeView = document.getElementById('home-view');
+    const quizView = document.getElementById('quiz-view');
+    const reportView = document.getElementById('report-view');
+    const homeNavBtn = document.getElementById('home-nav-btn');
+    const headerTitle = document.getElementById('header-title');
+    const progressTrack = document.getElementById('progress-track');
+    const progressBar = document.getElementById('progress-bar');
+    const promptBanner = document.getElementById('prompt-banner');
+    const promptSubtext = document.getElementById('prompt-subtext');
+    const promptMain = document.getElementById('prompt-main');
+    const choicesGrid = document.getElementById('choices-grid');
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    const soundIcon = document.getElementById('sound-icon');
+    const soundLabel = document.getElementById('sound-label');
+    const modeEasyBtn = document.getElementById('mode-easy-btn');
+    const modeChallengeBtn = document.getElementById('mode-challenge-btn');
+    const trophiesBtn = document.getElementById('trophies-btn');
+    const trophiesModal = document.getElementById('trophies-modal');
+    const closeTrophiesBtn = document.getElementById('close-trophies-btn');
+
+    // ==========================================
+    // WEB AUDIO API SOUND EFFECTS
+    // ==========================================
+    let audioCtx = null;
+    let isSoundMuted = false;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playSuccessChime() {
+      if (isSoundMuted) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99];
+        const now = audioCtx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.2, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    function playRetryBoop() {
+      if (isSoundMuted) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(175, now + 0.22);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } catch (e) {}
+    }
+
+    function playReportFanfare() {
+      if (isSoundMuted) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        const now = audioCtx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.1 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.1);
+          osc.stop(now + idx * 0.1 + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // HELPER FUNCTIONS
+    // ==========================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function spawnSparkles(x, y) {
+      const icons = ['⭐', '🌟', '✨', '🎉'];
+      for (let i = 0; i < 8; i++) {
+        const star = document.createElement('span');
+        star.className = 'sparkle';
+        star.textContent = icons[i % icons.length];
+        const angle = (Math.PI * 2 * i) / 8;
+        const distance = 50 + Math.random() * 45;
+        star.style.left = `${x - 14}px`;
+        star.style.top = `${y - 14}px`;
+        star.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+        star.style.setProperty('--ty', `${Math.sin(angle) * distance - 25}px`);
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 780);
+      }
+    }
+
+    /**
+     * Generates clean geometric SVG markup for Colors & Shapes topic
+     */
+    function getShapeSVG(item, sizeClass = 'w-28 h-28 sm:w-40 sm:h-40') {
+      const f = item.fill;
+      const s = item.stroke;
+      let shapeEl = '';
+      switch (item.shape) {
+        case 'circle':
+          shapeEl = `<circle cx="60" cy="60" r="46" fill="${f}" stroke="${s}" stroke-width="5" />`;
+          break;
+        case 'square':
+          shapeEl = `<rect x="16" y="16" width="88" height="88" rx="10" fill="${f}" stroke="${s}" stroke-width="5" />`;
+          break;
+        case 'triangle':
+          shapeEl = `<polygon points="60,12 108,104 12,104" fill="${f}" stroke="${s}" stroke-width="5" stroke-linejoin="round" />`;
+          break;
+        case 'star':
+          shapeEl = `<polygon points="60,10 74,42 110,46 83,70 91,106 60,87 29,106 37,70 10,46 46,42" fill="${f}" stroke="${s}" stroke-width="5" stroke-linejoin="round" />`;
+          break;
+        case 'heart':
+          shapeEl = `<path d="M60 104 C60 104 14 74 14 42 C14 25 27 14 41 14 C50 14 57 19 60 26 C63 19 70 14 79 14 C93 14 106 25 106 42 C106 74 60 104 60 104 Z" fill="${f}" stroke="${s}" stroke-width="5" stroke-linejoin="round" />`;
+          break;
+        case 'oval':
+          shapeEl = `<ellipse cx="60" cy="60" rx="50" ry="34" fill="${f}" stroke="${s}" stroke-width="5" />`;
+          break;
+        case 'diamond':
+          shapeEl = `<polygon points="60,10 106,60 60,110 14,60" fill="${f}" stroke="${s}" stroke-width="5" stroke-linejoin="round" />`;
+          break;
+        case 'rectangle':
+          shapeEl = `<rect x="10" y="30" width="100" height="60" rx="8" fill="${f}" stroke="${s}" stroke-width="5" />`;
+          break;
+        case 'crescent':
+          shapeEl = `<path d="M76 16 A46 46 0 1 0 104 86 A36 36 0 1 1 76 16 Z" fill="${f}" stroke="${s}" stroke-width="5" stroke-linejoin="round" />`;
+          break;
+        case 'pentagon':
+          shapeEl = `<polygon points="60,12 108,47 90,104 30,104 12,47" fill="${f}" stroke="${s}" stroke-width="5" stroke-linejoin="round" />`;
+          break;
+      }
+      return `<svg viewBox="0 0 120 120" class="${sizeClass} drop-shadow-sm">${shapeEl}</svg>`;
+    }
+
+    /**
+     * Builds visual content for any choice card (Photo, Number Count, or Geometric Shape)
+     */
+    function buildCardVisual(topicType, item, isThumb = false) {
+      if (topicType === 'photo') {
+        const wrapper = document.createElement('div');
+        wrapper.className = isThumb
+          ? 'w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-amber-50/80 p-0.5 flex items-center justify-center shrink-0 border border-white shadow-sm'
+          : 'w-full h-full rounded-2xl overflow-hidden bg-amber-50/70 p-2 flex items-center justify-center relative photo-loading-shimmer';
+
+        const img = document.createElement('img');
+        img.src = item.photoUrl;
+        img.alt = item.name;
+        img.loading = 'eager';
+        img.className = 'w-full h-full object-contain rounded-xl';
+
+        img.onload = function () {
+          wrapper.classList.remove('photo-loading-shimmer');
+        };
+
+        img.onerror = function () {
+          if (this.dataset.triedFallback !== '1') {
+            this.dataset.triedFallback = '1';
+            this.src = item.fallbackUrl;
+          } else {
+            this.onerror = null;
+            wrapper.classList.remove('photo-loading-shimmer');
+            this.style.display = 'none';
+            const emojiSpan = document.createElement('span');
+            emojiSpan.className = isThumb ? 'text-2xl' : 'text-6xl sm:text-7xl';
+            emojiSpan.textContent = item.emoji;
+            wrapper.appendChild(emojiSpan);
+          }
+        };
+
+        wrapper.appendChild(img);
+        return wrapper;
+      }
+
+      if (topicType === 'number') {
+        const wrapper = document.createElement('div');
+        if (isThumb) {
+          wrapper.className = 'w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center shrink-0 font-extrabold text-lg sm:text-xl';
+          wrapper.style.color = item.color;
+          wrapper.textContent = item.count;
+          return wrapper;
+        }
+
+        wrapper.className = 'w-full h-full rounded-2xl bg-sky-50/80 p-2.5 flex flex-col items-center justify-center gap-2';
+        const bigNum = document.createElement('div');
+        bigNum.className = 'text-5xl sm:text-7xl font-extrabold leading-none';
+        bigNum.style.color = item.color;
+        bigNum.textContent = item.count;
+
+        const iconsRow = document.createElement('div');
+        iconsRow.className = 'flex flex-wrap items-center justify-center gap-1 max-w-[170px] sm:max-w-[220px]';
+        for (let i = 0; i < item.count; i++) {
+          const span = document.createElement('span');
+          span.className = item.count > 6 ? 'text-xl sm:text-2xl leading-none' : 'text-2xl sm:text-3xl leading-none';
+          span.textContent = item.icon;
+          iconsRow.appendChild(span);
+        }
+
+        wrapper.appendChild(bigNum);
+        wrapper.appendChild(iconsRow);
+        return wrapper;
+      }
+
+      // Colors & Shapes
+      const wrapper = document.createElement('div');
+      if (isThumb) {
+        wrapper.className = 'w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0';
+        wrapper.innerHTML = getShapeSVG(item, 'w-8 h-8');
+        return wrapper;
+      }
+      wrapper.className = 'w-full h-full rounded-2xl bg-slate-50/80 p-2 flex items-center justify-center';
+      wrapper.innerHTML = getShapeSVG(item);
+      return wrapper;
+    }
+
+    // ==========================================
+    // NAVIGATION & DIFFICULTY TOGGLE
+    // ==========================================
+    function showHomeScreen() {
+      homeView.classList.remove('hidden');
+      quizView.classList.add('hidden');
+      reportView.classList.add('hidden');
+      homeNavBtn.classList.add('hidden');
+      progressTrack.classList.add('hidden');
+      headerTitle.textContent = 'LKG Learning Hub';
+    }
+
+    function setDifficultyMode(mode) {
+      difficultyMode = mode;
+      if (mode === 'easy') {
+        modeEasyBtn.className = 'bg-emerald-500 text-white border-2 border-emerald-600 font-extrabold py-1.5 px-2 rounded-xl text-xs sm:text-sm shadow-sm transition-all';
+        modeChallengeBtn.className = 'bg-slate-100 text-slate-700 border-2 border-slate-200 font-extrabold py-1.5 px-2 rounded-xl text-xs sm:text-sm transition-all';
+      } else {
+        modeChallengeBtn.className = 'bg-purple-600 text-white border-2 border-purple-700 font-extrabold py-1.5 px-2 rounded-xl text-xs sm:text-sm shadow-sm transition-all';
+        modeEasyBtn.className = 'bg-slate-100 text-slate-700 border-2 border-slate-200 font-extrabold py-1.5 px-2 rounded-xl text-xs sm:text-sm transition-all';
+      }
+    }
+
+    // ==========================================
+    // QUIZ START & RENDER
+    // ==========================================
+    function startTopicQuiz(topicKey) {
+      currentTopicKey = topicKey;
+      const topic = QUIZ_TOPICS[topicKey];
+      const shuffledItems = shuffleArray(topic.items);
+      const choiceCount = difficultyMode === 'challenge' ? 3 : 2;
+
+      quizQuestions = shuffledItems.map((targetItem) => {
+        const others = shuffleArray(topic.items.filter((i) => i.id !== targetItem.id));
+        const distractors = others.slice(0, choiceCount - 1);
+        return {
+          target: targetItem,
+          options: shuffleArray([targetItem, ...distractors])
+        };
+      });
+
+      currentQuestionIndex = 0;
+      quizResults = [];
+
+      homeView.classList.add('hidden');
+      reportView.classList.add('hidden');
+      quizView.classList.remove('hidden');
+      homeNavBtn.classList.remove('hidden');
+      progressTrack.classList.remove('hidden');
+      headerTitle.textContent = topic.title;
+
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      isTransitioning = false;
+      currentQuestionNeededRetry = false;
+
+      const topic = QUIZ_TOPICS[currentTopicKey];
+      const qNumber = currentQuestionIndex + 1;
+      const total = quizQuestions.length;
+      const currentQ = quizQuestions[currentQuestionIndex];
+
+      progressBar.style.width = `${(qNumber / total) * 100}%`;
+
+      promptBanner.className = 'bg-white rounded-3xl py-2.5 px-4 text-center border-4 border-amber-300 shadow-md shrink-0 transition-all duration-200';
+      promptSubtext.className = 'text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 mb-0.5';
+      promptSubtext.textContent = `Question ${qNumber} of ${total} • Tap the matching picture`;
+      promptMain.className = 'text-2xl sm:text-3xl font-extrabold text-sky-800 tracking-wide';
+      promptMain.textContent = `Choose the ${currentQ.target.name}!`;
+
+      // Adjust grid layout for 2 choices vs 3 choices
+      if (currentQ.options.length === 3) {
+        choicesGrid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 flex-1 min-h-0 pb-1';
+      } else {
+        choicesGrid.className = 'grid grid-cols-2 gap-3 sm:gap-5 flex-1 min-h-0 pb-1';
+      }
+
+      choicesGrid.innerHTML = '';
+
+      currentQ.options.forEach((optionItem, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        // In 3-choice mobile mode, center the 3rd card cleanly on the bottom row
+        const spanClass = currentQ.options.length === 3 && idx === 2 ? 'col-span-2 sm:col-span-1 max-w-[55%] sm:max-w-none mx-auto w-full' : 'w-full';
+        card.className = `kid-card bg-white border-4 border-sky-300 rounded-3xl p-2 sm:p-3 flex flex-col items-center justify-center relative overflow-hidden focus:outline-none h-full ${spanClass}`;
+
+        const visualEl = buildCardVisual(topic.type, optionItem, false);
+
+        const revealBadge = document.createElement('div');
+        revealBadge.className = 'hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-white font-extrabold text-sm sm:text-lg px-3.5 py-0.5 rounded-full shadow-lg border-2 border-white whitespace-nowrap z-10';
+        revealBadge.textContent = `✅ ${optionItem.name}`;
+
+        visualEl.appendChild(revealBadge);
+        card.appendChild(visualEl);
+
+        card.addEventListener('click', (e) => handleChoiceTap(optionItem, currentQ.target, card, revealBadge, e));
+        choicesGrid.appendChild(card);
+      });
+    }
+
+    function handleChoiceTap(selectedItem, targetItem, cardElement, revealBadge, event) {
+      if (isTransitioning) return;
+
+      if (selectedItem.id === targetItem.id) {
+        isTransitioning = true;
+
+        quizResults.push({
+          item: targetItem,
+          firstTry: !currentQuestionNeededRetry
+        });
+
+        cardElement.classList.remove('border-sky-300', 'animate-shake');
+        cardElement.classList.add('border-emerald-500', 'bg-emerald-50', 'animate-pop');
+        revealBadge.classList.remove('hidden');
+
+        promptBanner.className = 'bg-emerald-500 rounded-3xl py-2.5 px-4 text-center border-4 border-emerald-600 shadow-lg shrink-0 transition-all duration-200 scale-105';
+        promptSubtext.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-100 mb-0.5';
+        promptSubtext.textContent = `Awesome! That is ${targetItem.name}!`;
+        promptMain.className = 'text-2xl sm:text-3xl font-extrabold text-white tracking-wide';
+        promptMain.textContent = 'Yes! This one is correct!';
+
+        const rect = cardElement.getBoundingClientRect();
+        spawnSparkles(event.clientX || rect.left + rect.width / 2, event.clientY || rect.top + rect.height / 2);
+        playSuccessChime();
+
+        setTimeout(() => {
+          currentQuestionIndex++;
+          if (currentQuestionIndex < quizQuestions.length) {
+            renderCurrentQuestion();
+          } else {
+            showReportCard();
+          }
+        }, 1250);
+      } else {
+        currentQuestionNeededRetry = true;
+
+        cardElement.classList.remove('animate-shake');
+        void cardElement.offsetWidth;
+        cardElement.classList.remove('border-sky-300');
+        cardElement.classList.add('border-orange-400', 'animate-shake');
+
+        promptBanner.className = 'bg-orange-100 rounded-3xl py-2.5 px-4 text-center border-4 border-orange-400 shadow-md shrink-0 transition-all duration-200';
+        promptSubtext.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-wider text-orange-700 mb-0.5';
+        promptSubtext.textContent = `Look carefully and choose ${targetItem.name}`;
+        promptMain.className = 'text-2xl sm:text-3xl font-extrabold text-orange-900 tracking-wide';
+        promptMain.textContent = 'No, try again!';
+
+        playRetryBoop();
+      }
+    }
+
+    // ==========================================
+    // REPORT CARD & TROPHIES
+    // ==========================================
+    function showReportCard() {
+      quizView.classList.add('hidden');
+      reportView.classList.remove('hidden');
+      progressBar.style.width = '100%';
+
+      const topic = QUIZ_TOPICS[currentTopicKey];
+      const totalQuestions = quizResults.length;
+      const firstTryCount = quizResults.filter((r) => r.firstTry).length;
+      const starMultiplier = difficultyMode === 'challenge' ? 2 : 1;
+      const earnedStars = Math.max(2, firstTryCount * starMultiplier);
+
+      saveProgress(earnedStars);
+
+      document.getElementById('report-topic-title').textContent = `${topic.title} Report Card!`;
+      document.getElementById('report-score').textContent = `${firstTryCount} / ${totalQuestions}`;
+      document.getElementById('report-stars').textContent = `⭐ +${earnedStars}`;
+
+      const encouragementEl = document.getElementById('report-encouragement');
+      if (firstTryCount === totalQuestions) {
+        encouragementEl.textContent = 'Superstar! Every single answer right on the 1st try!';
+      } else if (firstTryCount >= 7) {
+        encouragementEl.textContent = `Great job! You mastered ${topic.title}!`;
+      } else {
+        encouragementEl.textContent = 'Well done! You kept trying and finished all 10!';
+      }
+
+      const breakdownEl = document.getElementById('report-breakdown');
+      breakdownEl.innerHTML = '';
+
+      quizResults.forEach((result) => {
+        const pill = document.createElement('div');
+        pill.className = result.firstTry
+          ? 'bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-1.5 flex items-center sm:flex-col gap-2 sm:gap-1'
+          : 'bg-amber-50 border-2 border-amber-300 rounded-2xl p-1.5 flex items-center sm:flex-col gap-2 sm:gap-1';
+
+        const thumbEl = buildCardVisual(topic.type, result.item, true);
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 sm:text-center flex-1';
+        info.innerHTML = `
+          <div class="text-xs font-extrabold text-slate-800 truncate">${result.item.name}</div>
+          <div class="text-[11px] font-bold ${result.firstTry ? 'text-emerald-700' : 'text-amber-700'}">
+            ${result.firstTry ? '⭐ 1st Try' : '🔁 Retried'}
+          </div>
+        `;
+
+        pill.appendChild(thumbEl);
+        pill.appendChild(info);
+        breakdownEl.appendChild(pill);
+      });
+
+      playReportFanfare();
+    }
+
+    function openTrophiesModal() {
+      const listEl = document.getElementById('trophies-list');
+      listEl.innerHTML = '';
+
+      TROPHY_MILESTONES.forEach((trophy) => {
+        const unlocked = lifetimeStars >= trophy.requiredStars;
+        const card = document.createElement('div');
+        card.className = unlocked
+          ? 'bg-gradient-to-br from-amber-100 to-yellow-100 border-2 border-amber-400 rounded-2xl p-3 text-center'
+          : 'bg-slate-100 border-2 border-slate-200 rounded-2xl p-3 text-center opacity-65';
+
+        card.innerHTML = `
+          <div class="text-3xl mb-1">${unlocked ? trophy.icon : '🔒'}</div>
+          <div class="text-sm font-extrabold text-slate-800">${trophy.title}</div>
+          <div class="text-xs font-bold ${unlocked ? 'text-emerald-700' : 'text-slate-500'}">
+            ${unlocked ? 'Unlocked!' : `Need ${trophy.requiredStars} ⭐`}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      trophiesModal.classList.remove('hidden');
+    }
+
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+    document.querySelectorAll('.topic-card-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ensureAudioContext();
+        startTopicQuiz(btn.dataset.topic);
+      });
+    });
+
+    modeEasyBtn.addEventListener('click', () => setDifficultyMode('easy'));
+    modeChallengeBtn.addEventListener('click', () => setDifficultyMode('challenge'));
+
+    homeNavBtn.addEventListener('click', showHomeScreen);
+    document.getElementById('report-home-btn').addEventListener('click', showHomeScreen);
+    document.getElementById('play-again-btn').addEventListener('click', () => startTopicQuiz(currentTopicKey));
+
+    trophiesBtn.addEventListener('click', openTrophiesModal);
+    closeTrophiesBtn.addEventListener('click', () => trophiesModal.classList.add('hidden'));
+    trophiesModal.addEventListener('click', (e) => {
+      if (e.target === trophiesModal) trophiesModal.classList.add('hidden');
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      isSoundMuted = !isSoundMuted;
+      if (isSoundMuted) {
+        soundToggleBtn.className = 'bg-slate-200 text-slate-700 border-2 border-slate-300 font-bold px-2.5 py-1 rounded-2xl text-xs sm:text-sm shadow-sm flex items-center gap-1 transition-all';
+        soundIcon.textContent = '🔇';
+        soundLabel.textContent = 'Muted';
+      } else {
+        soundToggleBtn.className = 'bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white border-2 border-emerald-600 font-bold px-2.5 py-1 rounded-2xl text-xs sm:text-sm shadow-sm flex items-center gap-1 transition-all';
+        soundIcon.textContent = '🎵';
+        soundLabel.textContent = 'Sound ON';
+        playSuccessChime();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedProgress();
+      showHomeScreen();
+    });
+  </script>
+</body>
+</html>
