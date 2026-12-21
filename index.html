@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daily Expense & Monthly Budget Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+  <!-- Main Mobile Container (Max 480px) -->
+  <div class="w-full max-w-[480px] mx-auto px-4 pt-5 space-y-4">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 text-base">₹</span>
+          Budget Tracker
+        </h1>
+        <p class="text-xs text-slate-400 mt-0.5">Salary • Expenses • Offline Saved</p>
+      </div>
+      <span id="currentMonthBadge" class="text-xs font-semibold text-sky-300 bg-sky-500/10 border border-sky-500/25 px-3 py-1.5 rounded-full"></span>
+    </header>
+
+    <!-- 1. Monthly Salary & Budget Card -->
+    <section class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 shadow-lg space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Monthly Salary & Budget</h2>
+        <button id="btnToggleSetup" type="button" class="text-xs font-semibold text-sky-400 hover:text-sky-300 bg-sky-500/10 border border-sky-500/25 px-2.5 py-1 rounded-lg transition">
+          Edit Salary / Budget
+        </button>
+      </div>
+
+      <!-- Inline Edit Form (Hidden by default) -->
+      <form id="setupForm" class="hidden bg-slate-900/90 border border-slate-700/70 rounded-xl p-3 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="inputSalary" class="block text-[11px] text-slate-400 mb-1">Monthly Salary (₹)</label>
+            <input id="inputSalary" type="number" min="0" step="any" placeholder="e.g. 25000"
+              class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label for="inputBudget" class="block text-[11px] text-slate-400 mb-1">Budget Limit (₹)</label>
+            <input id="inputBudget" type="number" min="0" step="any" placeholder="e.g. 15000"
+              class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+            Save Changes
+          </button>
+          <button id="btnCancelSetup" type="button" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold text-xs transition">
+            Cancel
+          </button>
+        </div>
+      </form>
+
+      <!-- Main Remaining Salary Hero -->
+      <div class="bg-slate-900/80 border border-slate-700/60 rounded-xl p-3.5 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Remaining Salary</p>
+          <p id="remainingSalaryEl" class="text-2xl font-extrabold text-emerald-400 mt-0.5">₹0</p>
+        </div>
+        <span id="statusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          Safe
+        </span>
+      </div>
+
+      <!-- 4 Mini Metric Boxes -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-slate-900/70 border border-slate-700/50 rounded-xl p-2.5">
+          <p class="text-[10px] text-slate-400 uppercase">Monthly Salary</p>
+          <p id="monthlySalaryEl" class="text-sm font-bold text-white mt-0.5">₹0</p>
+          <p id="extraIncomeNote" class="text-[10px] text-emerald-400 mt-0.5">+₹0 extra income</p>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-700/50 rounded-xl p-2.5">
+          <p class="text-[10px] text-slate-400 uppercase">Monthly Budget Limit</p>
+          <p id="monthlyBudgetEl" class="text-sm font-bold text-sky-400 mt-0.5">₹0</p>
+          <p id="budgetLeftNote" class="text-[10px] text-slate-400 mt-0.5">Left: ₹0</p>
+        </div>
+        <div class="bg-slate-900/70 border border-rose-500/20 rounded-xl p-2.5">
+          <p class="text-[10px] text-rose-400 uppercase">Total Spent</p>
+          <p id="totalSpentEl" class="text-sm font-bold text-rose-400 mt-0.5">₹0</p>
+        </div>
+        <div class="bg-slate-900/70 border border-sky-500/20 rounded-xl p-2.5">
+          <p class="text-[10px] text-sky-400 uppercase">Remaining Budget</p>
+          <p id="remainingBudgetEl" class="text-sm font-bold text-emerald-400 mt-0.5">₹0</p>
+        </div>
+      </div>
+
+      <!-- Color-coded Budget Progress Bar -->
+      <div class="pt-1">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-semibold text-slate-300">Budget Usage</span>
+          <span id="budgetPercentText" class="font-bold text-emerald-400">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-700/60">
+          <div id="budgetProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Add Transaction Form -->
+    <section class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 shadow-lg">
+      <h2 class="text-sm font-bold text-white mb-3">Add Transaction</h2>
+      <form id="txForm" class="space-y-3">
+        <div>
+          <label for="txTitle" class="block text-[11px] text-slate-400 mb-1">Title / Description</label>
+          <input id="txTitle" type="text" required placeholder="e.g., Chai, Petrol, Shop stock, Extra income"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="txAmount" class="block text-[11px] text-slate-400 mb-1">Amount (₹)</label>
+            <input id="txAmount" type="number" min="0.01" step="any" required placeholder="0"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label for="txType" class="block text-[11px] text-slate-400 mb-1">Type</label>
+            <select id="txType"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="expense">Expense (-)</option>
+              <option value="income">Income (+)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="txCategory" class="block text-[11px] text-slate-400 mb-1">Category</label>
+          <select id="txCategory"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+            <option value="Food & Dining">Food & Dining</option>
+            <option value="Travel / Fuel">Travel / Fuel</option>
+            <option value="Bills & Recharge">Bills & Recharge</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Shop Stock">Shop Stock</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Health">Health</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] transition text-slate-950 font-bold text-sm shadow-md shadow-sky-500/20">
+          Add Entry
+        </button>
+      </form>
+    </section>
+
+    <!-- 3. Pure SVG Category Breakdown Chart -->
+    <section class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Category Breakdown</h2>
+        <span id="topCategoryBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">
+          0 Expenses
+        </span>
+      </div>
+
+      <!-- Empty State -->
+      <div id="chartEmptyState" class="flex flex-col items-center justify-center py-4 text-center">
+        <svg viewBox="0 0 120 120" class="w-24 h-24">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#1e293b" stroke-width="14" />
+          <text x="60" y="64" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">No Data</text>
+        </svg>
+        <p class="text-xs text-slate-400 mt-2">Add an expense to see category share & chart.</p>
+      </div>
+
+      <!-- Populated Chart -->
+      <div id="chartContent" class="hidden space-y-3">
+        <div class="flex items-center gap-4">
+          <div class="relative w-28 h-28 shrink-0">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#1e293b" stroke-width="14" />
+              <g id="donutSlices"></g>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Spent</span>
+              <span id="donutTotalEl" class="text-xs font-extrabold text-white mt-0.5">₹0</span>
+            </div>
+          </div>
+          <div id="donutLegend" class="flex-1 space-y-1.5 min-w-0"></div>
+        </div>
+        <div id="categoryBars" class="space-y-2 pt-2 border-t border-slate-700/60"></div>
+      </div>
+    </section>
+
+    <!-- 4. Export & Backup Toolbar -->
+    <section class="grid grid-cols-3 gap-2">
+      <button id="btnExportCSV" type="button"
+        class="py-2.5 px-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/25 active:scale-[0.98] transition">
+        📥 Export CSV
+      </button>
+      <button id="btnBackupJSON" type="button"
+        class="py-2.5 px-2 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[11px] font-bold hover:bg-sky-500/25 active:scale-[0.98] transition">
+        💾 Backup JSON
+      </button>
+      <label for="inputRestoreJSON"
+        class="py-2.5 px-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[11px] font-bold hover:bg-indigo-500/25 active:scale-[0.98] transition text-center cursor-pointer">
+        📂 Restore
+      </label>
+      <input id="inputRestoreJSON" type="file" accept=".json,application/json" class="hidden" />
+    </section>
+
+    <!-- 5. Search, Category Chips & Transaction List -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white">Transaction History</h2>
+        <button id="btnClearAll" type="button" class="hidden text-xs font-semibold text-rose-400 hover:text-rose-300 bg-rose-500/10 border border-rose-500/25 px-2.5 py-1 rounded-lg transition">
+          Clear All
+        </button>
+      </div>
+
+      <!-- Search Box -->
+      <div class="relative">
+        <input id="searchInput" type="text" placeholder="Search transactions by title..."
+          class="w-full bg-slate-800/90 border border-slate-700/80 rounded-xl pl-9 pr-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.65a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+
+      <!-- Horizontal Scrollable Category Filter Chips -->
+      <div id="categoryChips" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+
+      <!-- Transaction Items -->
+      <div id="txList" class="space-y-2.5"></div>
+    </section>
+  </div>
+
+  <!-- Custom Clear Confirmation Modal (No native alert/confirm) -->
+  <div id="clearModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3">
+      <h3 class="text-base font-bold text-white">Clear All Transactions?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Are you sure you want to delete all saved transactions? This action cannot be undone.
+      </p>
+      <div class="flex gap-2">
+        <button id="btnConfirmClear" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold transition">
+          Yes, Clear All
+        </button>
+        <button id="btnCancelClear" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-sky-500/40 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. Safe Storage Wrapper (with in-memory fallback)
+      // ============================================================
+      const memoryFallback = {};
+
+      const safeStorage = {
+        getItem: function (key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (err) {
+            return Object.prototype.hasOwnProperty.call(memoryFallback, key)
+              ? memoryFallback[key]
+              : null;
+          }
+        },
+        setItem: function (key, value) {
+          try {
+            window.localStorage.setItem(key, value);
+          } catch (err) {
+            memoryFallback[key] = String(value);
+          }
+        }
+      };
+
+      // ============================================================
+      // 2. Constants & State
+      // ============================================================
+      const SETTINGS_KEY = 'budget_tracker_settings_v2';
+      const TX_KEY = 'budget_tracker_tx_v2';
+
+      const CATEGORIES = [
+        'Food & Dining',
+        'Travel / Fuel',
+        'Bills & Recharge',
+        'Shopping',
+        'Shop Stock',
+        'Groceries',
+        'Health',
+        'Entertainment',
+        'Other'
+      ];
+
+      const CATEGORY_META = {
+        'Food & Dining':    { color: '#fbbf24', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+        'Travel / Fuel':    { color: '#38bdf8', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+        'Bills & Recharge': { color: '#f472b6', badge: 'bg-pink-500/15 text-pink-300 border-pink-500/30' },
+        'Shopping':         { color: '#c084fc', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+        'Shop Stock':       { color: '#34d399', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+        'Groceries':        { color: '#a3e635', badge: 'bg-lime-500/15 text-lime-300 border-lime-500/30' },
+        'Health':           { color: '#fb7185', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+        'Entertainment':    { color: '#fb923c', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30' },
+        'Other':            { color: '#94a3b8', badge: 'bg-slate-600/30 text-slate-300 border-slate-500/30' }
+      };
+
+      let settings = { monthlySalary: 0, monthlyBudget: 0 };
+      let transactions = [];
+      let selectedCategoryFilter = 'All';
+      let searchTerm = '';
+      let toastTimer = null;
+
+      // ============================================================
+      // 3. DOM References (Verified 1-to-1 with HTML IDs)
+      // ============================================================
+      const el = {
+        currentMonthBadge: document.getElementById('currentMonthBadge'),
+        btnToggleSetup: document.getElementById('btnToggleSetup'),
+        setupForm: document.getElementById('setupForm'),
+        inputSalary: document.getElementById('inputSalary'),
+        inputBudget: document.getElementById('inputBudget'),
+        btnCancelSetup: document.getElementById('btnCancelSetup'),
+        remainingSalaryEl: document.getElementById('remainingSalaryEl'),
+        statusBadge: document.getElementById('statusBadge'),
+        monthlySalaryEl: document.getElementById('monthlySalaryEl'),
+        extraIncomeNote: document.getElementById('extraIncomeNote'),
+        monthlyBudgetEl: document.getElementById('monthlyBudgetEl'),
+        budgetLeftNote: document.getElementById('budgetLeftNote'),
+        totalSpentEl: document.getElementById('totalSpentEl'),
+        remainingBudgetEl: document.getElementById('remainingBudgetEl'),
+        budgetPercentText: document.getElementById('budgetPercentText'),
+        budgetProgressBar: document.getElementById('budgetProgressBar'),
+        txForm: document.getElementById('txForm'),
+        txTitle: document.getElementById('txTitle'),
+        txAmount: document.getElementById('txAmount'),
+        txType: document.getElementById('txType'),
+        txCategory: document.getElementById('txCategory'),
+        topCategoryBadge: document.getElementById('topCategoryBadge'),
+        chartEmptyState: document.getElementById('chartEmptyState'),
+        chartContent: document.getElementById('chartContent'),
+        donutSlices: document.getElementById('donutSlices'),
+        donutTotalEl: document.getElementById('donutTotalEl'),
+        donutLegend: document.getElementById('donutLegend'),
+        categoryBars: document.getElementById('categoryBars'),
+        btnExportCSV: document.getElementById('btnExportCSV'),
+        btnBackupJSON: document.getElementById('btnBackupJSON'),
+        inputRestoreJSON: document.getElementById('inputRestoreJSON'),
+        btnClearAll: document.getElementById('btnClearAll'),
+        searchInput: document.getElementById('searchInput'),
+        categoryChips: document.getElementById('categoryChips'),
+        txList: document.getElementById('txList'),
+        clearModal: document.getElementById('clearModal'),
+        btnConfirmClear: document.getElementById('btnConfirmClear'),
+        btnCancelClear: document.getElementById('btnCancelClear'),
+        toast: document.getElementById('toast')
+      };
+
+      // ============================================================
+      // 4. Helper Functions
+      // ============================================================
+      function formatINR(num) {
+        const value = Number(num) || 0;
+        return '₹' + Math.abs(value).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      }
+
+      function formatSignedINR(num) {
+        const value = Number(num) || 0;
+        return (value < 0 ? '-' : '') + formatINR(value);
+      }
+
+      function getCategoryMeta(cat) {
+        return CATEGORY_META[cat] || CATEGORY_META['Other'];
+      }
+
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toast.classList.add('hidden');
+        }, 2200);
+      }
+
+      function getTodayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(d.getDate()).padStart(2, '0');
+      }
+
+      function loadState() {
+        try {
+          const rawSettings = safeStorage.getItem(SETTINGS_KEY);
+          if (rawSettings) {
+            const parsed = JSON.parse(rawSettings);
+            settings.monthlySalary = Math.max(0, Number(parsed.monthlySalary) || 0);
+            settings.monthlyBudget = Math.max(0, Number(parsed.monthlyBudget) || 0);
+          }
+        } catch (err) {
+          settings = { monthlySalary: 0, monthlyBudget: 0 };
+        }
+
+        try {
+          const rawTx = safeStorage.getItem(TX_KEY);
+          if (rawTx) {
+            const parsed = JSON.parse(rawTx);
+            transactions = Array.isArray(parsed) ? parsed : [];
+          }
+        } catch (err) {
+          transactions = [];
+        }
+      }
+
+      function saveState() {
+        try {
+          safeStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+          safeStorage.setItem(TX_KEY, JSON.stringify(transactions));
+        } catch (err) {
+          console.warn('Could not persist state:', err);
+        }
+      }
+
+      function triggerDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 100);
+      }
+
+      // ============================================================
+      // 5. Render Functions
+      // ============================================================
+      function renderSummary(totalExtraIncome, totalSpent) {
+        const totalSalary = settings.monthlySalary + totalExtraIncome;
+        const remainingSalary = totalSalary - totalSpent;
+        const budgetLimit = settings.monthlyBudget;
+        const remainingBudget = budgetLimit - totalSpent;
+
+        el.monthlySalaryEl.textContent = formatINR(settings.monthlySalary);
+        el.extraIncomeNote.textContent = '+' + formatINR(totalExtraIncome) + ' extra income';
+        el.monthlyBudgetEl.textContent = formatINR(budgetLimit);
+        el.totalSpentEl.textContent = formatINR(totalSpent);
+        el.remainingSalaryEl.textContent = formatSignedINR(remainingSalary);
+
+        if (remainingSalary < 0) {
+          el.remainingSalaryEl.className = 'text-2xl font-extrabold text-rose-400 mt-0.5';
+          el.statusBadge.textContent = 'Over Salary';
+          el.statusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30';
+        } else if (totalSalary === 0) {
+          el.remainingSalaryEl.className = 'text-2xl font-extrabold text-white mt-0.5';
+          el.statusBadge.textContent = 'Set Salary';
+          el.statusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30';
+        } else {
+          el.remainingSalaryEl.className = 'text-2xl font-extrabold text-emerald-400 mt-0.5';
+          el.statusBadge.textContent = 'Safe';
+          el.statusBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        }
+
+        if (budgetLimit <= 0) {
+          el.remainingBudgetEl.textContent = 'Not Set';
+          el.remainingBudgetEl.className = 'text-sm font-bold text-slate-400 mt-0.5';
+          el.budgetLeftNote.textContent = 'Tap Edit above';
+          el.budgetPercentText.textContent = '0%';
+          el.budgetPercentText.className = 'font-bold text-slate-400';
+          el.budgetProgressBar.style.width = '0%';
+          el.budgetProgressBar.className = 'h-full bg-slate-600 rounded-full transition-all duration-300';
+        } else {
+          const pct = Math.round((totalSpent / budgetLimit) * 100);
+          const barWidth = Math.min(Math.max(pct, 0), 100);
+          el.remainingBudgetEl.textContent = formatSignedINR(remainingBudget);
+          el.budgetLeftNote.textContent = 'Left: ' + formatSignedINR(remainingBudget);
+          el.budgetProgressBar.style.width = barWidth + '%';
+
+          if (pct < 75) {
+            el.remainingBudgetEl.className = 'text-sm font-bold text-emerald-400 mt-0.5';
+            el.budgetPercentText.textContent = pct + '%';
+            el.budgetPercentText.className = 'font-bold text-emerald-400';
+            el.budgetProgressBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+          } else if (pct < 100) {
+            el.remainingBudgetEl.className = 'text-sm font-bold text-amber-400 mt-0.5';
+            el.budgetPercentText.textContent = pct + '%';
+            el.budgetPercentText.className = 'font-bold text-amber-400';
+            el.budgetProgressBar.className = 'h-full bg-amber-400 rounded-full transition-all duration-300';
+          } else {
+            el.remainingBudgetEl.className = 'text-sm font-bold text-rose-400 mt-0.5';
+            el.budgetPercentText.textContent = pct + '% (Over!)';
+            el.budgetPercentText.className = 'font-bold text-rose-400';
+            el.budgetProgressBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+          }
+        }
+      }
+
+      function renderChart(totalSpent) {
+        const totals = {};
+        let expenseCount = 0;
+
+        transactions.forEach(function (tx) {
+          if (tx.type !== 'expense') return;
+          expenseCount += 1;
+          const cat = tx.category || 'Other';
+          totals[cat] = (totals[cat] || 0) + Number(tx.amount);
+        });
+
+        const sorted = Object.entries(totals)
+          .filter(function (entry) { return entry[1] > 0; })
+          .sort(function (a, b) { return b[1] - a[1]; });
+
+        if (sorted.length === 0 || totalSpent <= 0) {
+          el.chartEmptyState.classList.remove('hidden');
+          el.chartContent.classList.add('hidden');
+          el.topCategoryBadge.textContent = '0 Expenses';
+          return;
+        }
+
+        el.chartEmptyState.classList.add('hidden');
+        el.chartContent.classList.remove('hidden');
+
+        const topCat = sorted[0][0];
+        const topPct = Math.round((sorted[0][1] / totalSpent) * 100);
+        el.topCategoryBadge.textContent = 'Top: ' + topCat + ' (' + topPct + '%)';
+
+        el.donutTotalEl.textContent = formatINR(totalSpent);
+        el.donutSlices.innerHTML = '';
+        el.donutLegend.innerHTML = '';
+        el.categoryBars.innerHTML = '';
+
+        const radius = 46;
+        const circumference = 2 * Math.PI * radius;
+        let offset = 0;
+
+        sorted.forEach(function (entry, index) {
+          const cat = entry[0];
+          const amount = entry[1];
+          const meta = getCategoryMeta(cat);
+          const ratio = amount / totalSpent;
+          const pct = Math.round(ratio * 100);
+          const segLength = ratio * circumference;
+
+          // SVG Circle Slice
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', '60');
+          circle.setAttribute('cy', '60');
+          circle.setAttribute('r', String(radius));
+          circle.setAttribute('fill', 'none');
+          circle.setAttribute('stroke', meta.color);
+          circle.setAttribute('stroke-width', '14');
+          circle.setAttribute('stroke-dasharray', segLength + ' ' + circumference);
+          circle.setAttribute('stroke-dashoffset', String(-offset));
+          el.donutSlices.appendChild(circle);
+          offset += segLength;
+
+          // Top 4 Legend Items
+          if (index < 4) {
+            const legendItem = document.createElement('div');
+            legendItem.className = 'flex items-center justify-between text-[11px] gap-2';
+            legendItem.innerHTML =
+              '<div class="flex items-center gap-1.5 min-w-0">' +
+                '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + meta.color + '"></span>' +
+                '<span class="text-slate-200 truncate">' + escapeHTML(cat) + '</span>' +
+              '</div>' +
+              '<span class="text-slate-400 font-semibold shrink-0">' + pct + '%</span>';
+            el.donutLegend.appendChild(legendItem);
+          }
+
+          // Horizontal Progress Bar Item
+          const barItem = document.createElement('div');
+          barItem.className = 'space-y-1';
+          barItem.innerHTML =
+            '<div class="flex items-center justify-between text-[11px]">' +
+              '<span class="font-semibold text-slate-200 flex items-center gap-1.5 truncate">' +
+                '<span class="w-2 h-2 rounded-full shrink-0" style="background:' + meta.color + '"></span>' +
+                escapeHTML(cat) +
+              '</span>' +
+              '<span class="text-slate-300 font-bold shrink-0">' + formatINR(amount) +
+                ' <span class="text-slate-400 font-medium">(' + pct + '%)</span>' +
+              '</span>' +
+            '</div>' +
+            '<div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/50">' +
+              '<div class="h-full rounded-full transition-all duration-300" style="width:' + Math.max(pct, 2) + '%; background:' + meta.color + ';"></div>' +
+            '</div>';
+          el.categoryBars.appendChild(barItem);
+        });
+      }
+
+      function renderCategoryChips() {
+        el.categoryChips.innerHTML = '';
+        const list = ['All'].concat(CATEGORIES);
+        list.forEach(function (cat) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = selectedCategoryFilter === cat;
+          btn.className = isActive
+            ? 'shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-500 text-slate-950 transition'
+            : 'shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700/80 hover:border-slate-500 transition';
+          btn.textContent = cat;
+          btn.addEventListener('click', function () {
+            selectedCategoryFilter = cat;
+            renderAll();
+          });
+          el.categoryChips.appendChild(btn);
+        });
+      }
+
+      function renderList() {
+        el.btnClearAll.classList.toggle('hidden', transactions.length === 0);
+
+        const q = searchTerm.toLowerCase();
+        const filtered = transactions.filter(function (tx) {
+          const matchesCat = selectedCategoryFilter === 'All' || tx.category === selectedCategoryFilter;
+          const matchesSearch = tx.title.toLowerCase().indexOf(q) !== -1;
+          return matchesCat && matchesSearch;
+        });
+
+        el.txList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'bg-slate-800/40 border border-dashed border-slate-700 rounded-2xl p-6 text-center';
+          empty.innerHTML =
+            '<p class="text-sm font-medium text-slate-400">' +
+              (transactions.length === 0 ? 'No transactions yet.' : 'No matching transactions found.') +
+            '</p>' +
+            '<p class="text-xs text-slate-500 mt-1">' +
+              (transactions.length === 0 ? 'Use the form above to add your first entry.' : 'Try changing search or category filter.') +
+            '</p>';
+          el.txList.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (tx) {
+          const isIncome = tx.type === 'income';
+          const meta = getCategoryMeta(tx.category);
+
+          const card = document.createElement('div');
+          card.className = 'bg-slate-800/90 border border-slate-700/75 rounded-2xl p-3.5 flex items-center justify-between gap-3';
+
+          const left = document.createElement('div');
+          left.className = 'min-w-0 flex-1';
+          left.innerHTML =
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="text-sm font-semibold text-white truncate">' + escapeHTML(tx.title) + '</span>' +
+              '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ' + meta.badge + '">' + escapeHTML(tx.category) + '</span>' +
+            '</div>' +
+            '<p class="text-[11px] text-slate-400 mt-1">' + escapeHTML(tx.timestamp) + '</p>';
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2 shrink-0';
+
+          const amtSpan = document.createElement('span');
+          amtSpan.className = 'text-sm font-bold ' + (isIncome ? 'text-emerald-400' : 'text-rose-400');
+          amtSpan.textContent = (isIncome ? '+' : '-') + formatINR(tx.amount);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', 'Delete transaction');
+          delBtn.className = 'w-7 h-7 rounded-lg bg-slate-700/60 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 text-xs font-bold flex items-center justify-center transition';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', function () {
+            transactions = transactions.filter(function (item) { return item.id !== tx.id; });
+            saveState();
+            renderAll();
+            showToast('Entry deleted');
+          });
+
+          right.appendChild(amtSpan);
+          right.appendChild(delBtn);
+
+          card.appendChild(left);
+          card.appendChild(right);
+          el.txList.appendChild(card);
+        });
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderAll() {
+        let totalExtraIncome = 0;
+        let totalSpent = 0;
+
+        transactions.forEach(function (tx) {
+          if (tx.type === 'income') {
+            totalExtraIncome += Number(tx.amount) || 0;
+          } else {
+            totalSpent += Number(tx.amount) || 0;
+          }
+        });
+
+        renderSummary(totalExtraIncome, totalSpent);
+        renderChart(totalSpent);
+        renderCategoryChips();
+        renderList();
+      }
+
+      // ============================================================
+      // 6. Export & Restore Handlers
+      // ============================================================
+      function handleExportCSV() {
+        if (transactions.length === 0) {
+          showToast('No transactions to export');
+          return;
+        }
+        const esc = function (v) {
+          return '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"';
+        };
+        const rows = [['Date', 'Title', 'Type', 'Category', 'Amount'].map(esc).join(',')];
+        transactions.forEach(function (tx) {
+          rows.push([
+            tx.timestamp,
+            tx.title,
+            tx.type === 'income' ? 'Income' : 'Expense',
+            tx.category,
+            tx.type === 'income' ? tx.amount : -Math.abs(tx.amount)
+          ].map(esc).join(','));
+        });
+        const csvContent = '\uFEFF' + rows.join('\r\n');
+        triggerDownload(csvContent, 'expenses-' + getTodayISO() + '.csv', 'text/csv;charset=utf-8;');
+        showToast('CSV exported successfully');
+      }
+
+      function handleBackupJSON() {
+        const payload = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          settings: settings,
+          transactions: transactions
+        };
+        triggerDownload(JSON.stringify(payload, null, 2), 'budget-backup-' + getTodayISO() + '.json', 'application/json');
+        showToast('JSON backup downloaded');
+      }
+
+      function handleRestoreJSON(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || !Array.isArray(parsed.transactions)) {
+              showToast('Invalid backup file');
+              return;
+            }
+            if (parsed.settings && typeof parsed.settings === 'object') {
+              settings.monthlySalary = Math.max(0, Number(parsed.settings.monthlySalary) || 0);
+              settings.monthlyBudget = Math.max(0, Number(parsed.settings.monthlyBudget) || 0);
+            }
+            transactions = parsed.transactions;
+            saveState();
+            renderAll();
+            showToast('Backup restored successfully');
+          } catch (err) {
+            showToast('Failed to read JSON file');
+          } finally {
+            el.inputRestoreJSON.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ============================================================
+      // 7. Wire Up Event Listeners
+      // ============================================================
+      el.btnToggleSetup.addEventListener('click', function () {
+        el.inputSalary.value = settings.monthlySalary > 0 ? settings.monthlySalary : '';
+        el.inputBudget.value = settings.monthlyBudget > 0 ? settings.monthlyBudget : '';
+        el.setupForm.classList.toggle('hidden');
+      });
+
+      el.btnCancelSetup.addEventListener('click', function () {
+        el.setupForm.classList.add('hidden');
+      });
+
+      el.setupForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        settings.monthlySalary = Math.max(0, parseFloat(el.inputSalary.value) || 0);
+        settings.monthlyBudget = Math.max(0, parseFloat(el.inputBudget.value) || 0);
+        saveState();
+        el.setupForm.classList.add('hidden');
+        renderAll();
+        showToast('Salary & Budget saved');
+      });
+
+      el.txForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const title = el.txTitle.value.trim();
+        const amount = parseFloat(el.txAmount.value);
+        const type = el.txType.value;
+        const category = el.txCategory.value;
+
+        if (!title || isNaN(amount) || amount <= 0) {
+          showToast('Enter a valid title and amount');
+          return;
+        }
+
+        const now = new Date();
+        const timestamp = now.toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        transactions.unshift({
+          id: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 6),
+          title: title,
+          amount: amount,
+          type: type,
+          category: category,
+          timestamp: timestamp
+        });
+
+        saveState();
+        el.txForm.reset();
+        renderAll();
+        showToast(type === 'income' ? 'Income added!' : 'Expense added!');
+      });
+
+      el.searchInput.addEventListener('input', function (e) {
+        searchTerm = e.target.value;
+        renderList();
+      });
+
+      el.btnExportCSV.addEventListener('click', handleExportCSV);
+      el.btnBackupJSON.addEventListener('click', handleBackupJSON);
+      el.inputRestoreJSON.addEventListener('change', handleRestoreJSON);
+
+      el.btnClearAll.addEventListener('click', function () {
+        el.clearModal.classList.remove('hidden');
+        el.clearModal.classList.add('flex');
+      });
+
+      el.btnCancelClear.addEventListener('click', function () {
+        el.clearModal.classList.add('hidden');
+        el.clearModal.classList.remove('flex');
+      });
+
+      el.btnConfirmClear.addEventListener('click', function () {
+        transactions = [];
+        saveState();
+        el.clearModal.classList.add('hidden');
+        el.clearModal.classList.remove('flex');
+        renderAll();
+        showToast('All transactions cleared');
+      });
+
+      el.clearModal.addEventListener('click', function (e) {
+        if (e.target === el.clearModal) {
+          el.clearModal.classList.add('hidden');
+          el.clearModal.classList.remove('flex');
+        }
+      });
+
+      // ============================================================
+      // 8. Initialize App
+      // ============================================================
+      function init() {
+        el.currentMonthBadge.textContent = new Date().toLocaleDateString('en-IN', {
+          month: 'short',
+          year: 'numeric'
+        });
+        loadState();
+        renderAll();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
